@@ -501,9 +501,9 @@ body::after {
 .brand-mark path:last-child { stroke: var(--blue); }
 .brand-name { font-family: var(--font-display); font-weight: 800; color: #fff; }
 .brand-name small { color: #888; font-family: var(--font-body); }
-.nav a { color: #888; font-weight: 400; padding: 8px 18px; border-radius: 30px; transition: background-color .3s, color .3s; }
-.nav a:hover { background: rgba(255, 255, 255, .8); color: #000; }
-.nav a.active { background: #fff; color: #000; }
+.nav a { color: #888; font-weight: 400; padding: 8px 18px; border-radius: 30px; transition: background-color .3s, color .3s, box-shadow .3s; }
+.nav a:hover { background: rgba(34, 197, 94, .85); color: #000; box-shadow: 0 0 10px rgba(34, 197, 94, .6); }
+.nav a.active { background: var(--orange); color: #000; font-weight: 600; box-shadow: 0 0 15px var(--orange); }
 .header-phone { color: #fff; font-weight: 400; }
 .header-phone svg { color: var(--blue); }
 .header-actions .btn { min-height: 44px; padding: 8px 20px; }
