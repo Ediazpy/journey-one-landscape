@@ -454,7 +454,7 @@ a.chip:hover { border-color: var(--leaf); color: var(--leaf); }
 /* ── Portfolio theme ──────────────────────────────────
    Black pill navbar, blue accent, outline pill buttons,
    dark alternating sections. */
-html { scroll-padding-top: 100px; }
+html { scroll-padding-top: 0; }
 body { background: var(--bg); padding-top: 96px; font-size: .95rem; }
 h1, h2, h3 { font-family: var(--font-display); color: var(--ink); }
 h1, h2 { font-weight: 800; letter-spacing: 0; font-variation-settings: normal; }
@@ -480,6 +480,9 @@ body::after {
 #contact { background: #000000; }
 .deep { background: #111111; }
 .hero { background: #111111; box-shadow: none; }
+/* Stacking cards (turned on by site.js, which sets each section's --stick) */
+.stack main > section { position: sticky; top: var(--stick, 0px); }
+.site-footer { position: relative; box-shadow: 0 -10px 20px rgba(0, 0, 0, .5); }
 .section-head p { color: var(--muted); }
 
 /* Navbar: black pill fixed at the top */

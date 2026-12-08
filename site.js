@@ -28,6 +28,48 @@
 
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Sections stack like cards: each one sticks and the next slides over it.
+  // A section taller than the screen sticks only once its bottom is reached,
+  // so none of it ends up hidden under the next one.
+  var cards = Array.prototype.slice.call(document.querySelectorAll('main > section'));
+  var setStick = function () {
+    cards.forEach(function (c) { c.style.setProperty('--stick', Math.min(0, window.innerHeight - c.offsetHeight) + 'px'); });
+  };
+  if (cards.length) {
+    document.documentElement.classList.add('stack');
+    setStick();
+    window.addEventListener('resize', setStick);
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(setStick);
+      cards.forEach(function (c) { ro.observe(c); });
+    }
+  }
+
+  // Where a section really sits in the page (a stuck section reports the
+  // screen position it is stuck at, which makes links back up the page fail).
+  var realTop = function (el) {
+    var i = cards.indexOf(el);
+    if (i < 0) return el.getBoundingClientRect().top + window.scrollY;
+    var top = cards[0].parentNode.offsetTop;
+    for (var k = 0; k < i; k++) top += cards[k].offsetHeight;
+    return top;
+  };
+
+  // Links to a section on this page scroll to where it really sits.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || a.classList.contains('skip')) return;
+    var target = document.getElementById(a.getAttribute('href').slice(1));
+    if (!target) return;
+    e.preventDefault();
+    window.scrollTo({ top: target === cards[0] ? 0 : realTop(target), behavior: still ? 'auto' : 'smooth' });
+    history.pushState(null, '', a.getAttribute('href'));
+  });
+  if (location.hash) {
+    var start = document.getElementById(location.hash.slice(1));
+    if (start && cards.indexOf(start) > 0) window.scrollTo(0, realTop(start));
+  }
+
   // Highlight the nav link for the section on screen.
   var links = Array.prototype.filter.call(document.querySelectorAll('.nav a[href^="#"]'), function (a) {
     return document.getElementById(a.getAttribute('href').slice(1));
@@ -36,8 +78,7 @@
     var spy = function () {
       var y = window.scrollY + 200, current = null;
       links.forEach(function (a) {
-        var s = document.getElementById(a.getAttribute('href').slice(1));
-        if (s.offsetTop <= y) current = a;
+        if (realTop(document.getElementById(a.getAttribute('href').slice(1))) <= y) current = a;
       });
       links.forEach(function (a) { a.classList.toggle('active', a === current); });
     };
