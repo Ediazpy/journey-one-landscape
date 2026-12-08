@@ -48,6 +48,15 @@
     });
   }
 
+  // The email address is put together here, so programs that collect
+  // addresses from page text don't find it.
+  var addr = ['joltirrigator', 'gmail.com'].join('@');
+  document.querySelectorAll('[data-email]').forEach(function (a) {
+    a.href = 'mailto:' + addr;
+    var label = a.querySelector('[data-email-text]') || (a.children.length ? null : a);
+    if (label) label.textContent = addr;
+  });
+
   var year = document.querySelector('[data-year]');
   if (year) year.textContent = new Date().getFullYear();
 })();
