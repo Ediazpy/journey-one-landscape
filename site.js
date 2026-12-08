@@ -65,10 +65,13 @@
     window.scrollTo({ top: target === cards[0] ? 0 : realTop(target), behavior: still ? 'auto' : 'smooth' });
     history.pushState(null, '', a.getAttribute('href'));
   });
-  if (location.hash) {
-    var start = document.getElementById(location.hash.slice(1));
-    if (start && cards.indexOf(start) > 0) window.scrollTo(0, realTop(start));
-  }
+  // Arriving with a section in the address (like /#faq from another page):
+  // go there once the page has laid out, without the smooth slide.
+  window.addEventListener('load', function () {
+    setStick();
+    var start = location.hash && document.getElementById(location.hash.slice(1));
+    if (start && cards.indexOf(start) > 0) window.scrollTo({ top: realTop(start), behavior: 'instant' });
+  });
 
   // Highlight the nav link for the section on screen.
   var links = Array.prototype.filter.call(document.querySelectorAll('.nav a[href^="#"]'), function (a) {
@@ -105,6 +108,91 @@
       if (n < text.length) setTimeout(tick, 35);
     };
     setTimeout(tick, 400);
+  }
+
+  // The pop-up sprinkler from the IAF app (lib/widgets/sprinkler_animation.dart),
+  // drawn the same way: it rises, sprays and settles on a 4.2 second loop.
+  // Line color comes from the canvas's CSS color. Still frame for reduced motion.
+  var sprinklers = document.querySelectorAll('canvas[data-sprinkler]');
+  if (sprinklers.length) {
+    var W = 240, H = 150, CYCLE = 4200;
+    var clamp = function (x) { return Math.min(1, Math.max(0, x)); };
+    var ease = function (x) { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    var ramp = function (x, a, b) { return clamp((x - a) / (b - a)); };
+    var rr = function (ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    };
+    var draw = function (ctx, t, color, weight) {
+      var groundY = H * 0.86, cx = W / 2;
+      var up = ease(ramp(t, 0, 0.14)) * (1 - ease(ramp(t, 0.86, 1)));
+      var spray = ease(ramp(t, 0.16, 0.26)) * (1 - ease(ramp(t, 0.74, 0.84)));
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+      // Ground and a few grass blades.
+      ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5 * weight;
+      ctx.beginPath(); ctx.moveTo(W * 0.06, groundY); ctx.lineTo(W * 0.94, groundY);
+      [0.16, 0.2, 0.31, 0.69, 0.78, 0.83].forEach(function (gx) {
+        var x = W * gx;
+        ctx.moveTo(x, groundY); ctx.lineTo(x - 2, groundY - 7);
+        ctx.moveTo(x + 3, groundY); ctx.lineTo(x + 4, groundY - 9);
+      });
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Riser, nozzle and the body cap at ground level.
+      var riserH = 4 + 24 * up, capTop = groundY - 7, ny = capTop - riserH;
+      ctx.lineWidth = 2.2 * weight;
+      rr(ctx, cx - 5, ny, 10, riserH + 2, 2); ctx.stroke();
+      rr(ctx, cx - 8, ny - 5, 16, 6, 3); ctx.fill();
+      rr(ctx, cx - 20, capTop, 40, 9, 4); ctx.fill();
+      if (spray <= 0.001) return;
+
+      // Spray: three arcs each side, droplets travelling along them.
+      var reach = W * 0.42;
+      [-1, 1].forEach(function (side) {
+        for (var k = 0; k < 3; k++) {
+          var lx = cx + side * reach * (1 - k * 0.24), ly = groundY - 2;
+          var qx = cx + side * reach * (0.42 - k * 0.08), qy = ny - H * (0.52 - k * 0.12);
+          ctx.globalAlpha = 0.18 * spray; ctx.lineWidth = 1.2 * weight;
+          ctx.beginPath(); ctx.moveTo(cx, ny); ctx.quadraticCurveTo(qx, qy, lx, ly); ctx.stroke();
+          for (var i = 0; i < 9; i++) {
+            var p = (t * 3.2 + i / 9 + k * 0.13 + (side > 0 ? 0.05 : 0)) % 1, u = 1 - p;
+            ctx.globalAlpha = Math.max(0, spray * (0.95 - p * 0.55));
+            ctx.beginPath();
+            ctx.arc(u * u * cx + 2 * u * p * qx + p * p * lx, u * u * ny + 2 * u * p * qy + p * p * ly, (2.4 - p) * weight, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          var splash = spray * (0.5 + 0.5 * Math.abs(Math.sin((t * 3.2 + k) * Math.PI * 2)));
+          ctx.globalAlpha = 0.3 * splash;
+          ctx.beginPath(); ctx.arc(lx, ly, (1.6 + 1.4 * splash) * weight, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+    };
+
+    sprinklers.forEach(function (cv) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 3);
+      cv.width = W * dpr; cv.height = H * dpr;
+      var ctx = cv.getContext('2d');
+      ctx.scale(dpr, dpr);
+      var weight = parseFloat(cv.getAttribute('data-weight')) || 1.2;
+      var color = getComputedStyle(cv).color;
+      if (still) { draw(ctx, 0.5, color, weight); return; }
+      var on = false;
+      var frame = function (now) {
+        if (!on) return;
+        draw(ctx, (now % CYCLE) / CYCLE, color, weight);
+        requestAnimationFrame(frame);
+      };
+      var start = function () { if (!on) { on = true; requestAnimationFrame(frame); } };
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) start(); else on = false; }); }).observe(cv);
+      } else start();
+    });
   }
 
   // Back to top button.
