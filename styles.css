@@ -522,7 +522,7 @@ body::after {
 .btn-primary, .btn-light { border-color: var(--blue); }
 .btn-primary:hover, .btn-light:hover { background: var(--blue); color: #fff; box-shadow: 0 0 15px var(--blue); transform: none; filter: none; }
 .btn-ghost, .btn-outline-light { border-color: var(--orange); color: #fff; }
-.btn-ghost:hover, .btn-outline-light:hover { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 0 15px var(--orange); }
+.btn-ghost:hover, .btn-outline-light:hover { background: #fff; border-color: #fff; color: #000; box-shadow: 0 0 15px #fff; }
 .text-link { color: var(--blue); }
 
 /* Hero */
@@ -681,3 +681,22 @@ a.chip:hover { border-color: var(--blue); color: var(--blue); }
   body::after { animation: none; }
   .typing-caret { animation: none; }
 }
+
+/* Photo backgrounds on every section, darkened so the text stays readable */
+.section, .page-hero, .cta-band { --bg-photo: url("/images/bg-night-house.jpg"); }
+.section, .page-hero, .cta-band, .alt, .deep, #how, #faq, #contact {
+  background: linear-gradient(180deg, rgba(17, 17, 17, .78), rgba(17, 17, 17, .62) 50%, rgba(17, 17, 17, .82)),
+    var(--bg-photo) center / cover no-repeat, #111111;
+}
+#services { --bg-photo: url("/images/bg-night-house.jpg"); }
+#work { --bg-photo: url("/images/bg-night-downtown.jpg"); }
+#how { --bg-photo: url("/images/work-sprinklers-1.jpg"); }
+#about { --bg-photo: url("/images/work-lighting-1.jpg"); }
+#areas { --bg-photo: url("/images/bg-night-downtown.jpg"); }
+#faq { --bg-photo: url("/images/work-lighting-2.jpg"); }
+#iaf { --bg-photo: url("/images/hero-sprinklers.jpg"); }
+#contact { --bg-photo: url("/images/bg-night-house.jpg"); }
+.page-hero { --bg-photo: url("/images/bg-night-downtown.jpg"); }
+main > .section:not([id]):nth-of-type(even) { --bg-photo: url("/images/work-lighting-2.jpg"); }
+main > .section:not([id]):nth-of-type(odd) { --bg-photo: url("/images/work-sprinklers-1.jpg"); }
+.cta-band { --bg-photo: url("/images/bg-night-house.jpg"); }
