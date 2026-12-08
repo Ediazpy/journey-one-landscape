@@ -533,7 +533,7 @@ body::after {
 .hero-tag .dot { display: none; }
 .hero .lead { color: #ccc; }
 .lead.typing { font-family: var(--font-mono); font-size: clamp(1.05rem, 1.8vw, 1.3rem); min-height: 3em; }
-.typing-caret { display: inline-block; width: .15em; height: 1.1em; margin-left: 2px; vertical-align: -.15em; background: var(--orange); animation: caret .75s step-end infinite; }
+.typing-caret { display: inline-block; width: .15em; height: 1.1em; margin-left: 2px; vertical-align: -.15em; background: var(--blue); animation: caret .75s step-end infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 .hero-proof { color: #aaa; }
 .hero-proof svg { color: var(--blue); }
